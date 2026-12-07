@@ -73,16 +73,25 @@ func (r *productRepo) Get(productID int) (*domain.Product, error) {
 }
 
 // List retrieves all products.
-func (r *productRepo) List() ([]*domain.Product, error) {
+func (r *productRepo) List(page, limit int64) ([]*domain.Product, error) {
+	offset := ((page - 1) * limit) + 1
+
 	products := make([]*domain.Product, 0)
 
 	query := `
-		SELECT id, title, description, price, img_url
+		SELECT 
+		id, 
+		title, 
+		description, 
+		price, 
+		img_url
 		FROM products
 		ORDER BY id
+		LIMIT $1
+		OFFSET $2
 	`
 
-	err := r.db.Select(&products, query)
+	err := r.db.Select(&products, query, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("list products: %w", err)
 	}
